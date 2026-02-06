@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitLab Access Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50">
+    <div class="min-h-screen py-8 px-4">
+      <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-lg shadow-md p-8">
+          <h1 class="text-3xl font-bold text-gray-900 mb-2">
+            GitLab Access Manager
+          </h1>
+          <p class="text-gray-600 mb-8">
+            Add or remove users from GitLab repositories
+          </p>
+
+          <form id="accessForm" class="space-y-6">
+            <!-- GitLab Configuration -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                GitLab URL
+              </label>
+              <input
+                type="url"
+                id="gitlabUrl"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                value="https://gitlab.com"
+                required
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                GitLab Access Token
+                <span class="text-xs text-gray-500 ml-2"
+                  >(needs API scope)</span
+                >
+              </label>
+
+               <!-- You can add gitlab access token in value prop to remember permanently in code -->
+              <input
+                type="password"
+                id="accessToken"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="glpat-xxxxxxxxxxxxxxxxxxxx"
+                required
+              />
+              <p class="text-xs text-gray-500 mt-1">
+                Create at:
+                <span id="tokenUrl">https://gitlab.com</span
+                >/-/user_settings/personal_access_tokens
+              </p>
+            </div>
+
+            <!-- Action Selection -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Action
+              </label>
+              <div class="flex gap-4">
+                <label class="flex items-center">
+                  <input
+                    type="radio"
+                    name="action"
+                    value="add"
+                    checked
+                    class="mr-2"
+                  />
+                  Add User
+                </label>
+                <label class="flex items-center">
+                  <input
+                    type="radio"
+                    name="action"
+                    value="remove"
+                    class="mr-2"
+                  />
+                  Remove User
+                </label>
+              </div>
+            </div>
+
+            <!-- User Identifier -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                User (username or email)
+              </label>
+              <input
+                type="text"
+                id="userIdentifier"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="john.doe or john@example.com"
+                required
+              />
+            </div>
+
+            <!-- Access Level -->
+            <div id="accessLevelContainer">
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Access Level
+              </label>
+              <select
+                id="accessLevel"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="10">Guest</option>
+                <option value="20">Reporter</option>
+                <option value="30" selected>Developer</option>
+                <option value="40">Maintainer</option>
+                <option value="50">Owner</option>
+              </select>
+            </div>
+
+            <!-- Expiration Date -->
+            <div id="expirationContainer">
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Access Expiration Date (Optional)
+              </label>
+              <input
+                type="date"
+                id="expirationDate"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              <p class="text-xs text-gray-500 mt-1">
+                Leave blank for permanent access
+              </p>
+            </div>
+
+            <!-- Repositories -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Repositories (one per line)
+              </label>
+              <textarea
+                id="repositories"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                rows="6"
+                placeholder="mygroup/project1&#10;https://gitlab.com/mygroup/project2&#10;anothergroup/project3"
+                required
+              ></textarea>
+              <p class="text-xs text-gray-500 mt-1">
+                Format: group/project, full URL, or numeric project ID
+              </p>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              id="submitBtn"
+              class="w-full bg-blue-600 text-white py-3 px-6 rounded-md font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+            >
+              Add User
+            </button>
+          </form>
+
+          <!-- Error Message -->
+          <div
+            id="errorContainer"
+            class="mt-6 p-4 bg-red-50 border border-red-200 rounded-md hidden"
+          >
+            <p id="errorMessage" class="text-red-800 text-sm"></p>
+          </div>
+
+          <!-- Results -->
+          <div id="resultsContainer" class="mt-6 space-y-2 hidden">
+            <h3 class="font-medium text-gray-900">Results:</h3>
+            <div id="resultsList"></div>
+          </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h2 class="font-semibold text-blue-900 mb-3">Quick Start:</h2>
+          <ol class="text-sm text-blue-800 space-y-2 list-decimal list-inside">
+            <li>
+              Create a GitLab Personal Access Token with
+              <code class="bg-blue-100 px-1 rounded">api</code> scope
+            </li>
+            <li>
+              Go directly to:
+              https://gitlab.com/-/user_settings/personal_access_tokens
+            </li>
+            <li>
+              Create New Token: Token name: Something like "Access Manager" or
+              "User Management"
+            </li>
+            <li>
+              Expiration date: Choose when it should expire (or leave blank for
+              no expiration)
+            </li>
+            <li>Scopes: Check the api checkbox (this is crucial!)</li>
+            <li>
+              Click "Create personal access token" Copy the token immediately!
+              It starts with glpat- and looks like glpat-xxxxxxxxxxxxxxxxxxxx
+            </li>
+            <li>
+              ⚠️ Important: You can only see it once! Save it somewhere safe.
+              Paste it into the app when prompted
+            </li>
+            <li>Enter your GitLab URL (default: gitlab.com)</li>
+            <li>Paste your access token</li>
+            <li>Choose to add or remove a user</li>
+            <li>Enter the username or email of the user</li>
+            <li>List repositories (format: group/project)</li>
+            <li>Click the button to process!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const accessLevels = {
+        10: "Guest",
+        20: "Reporter",
+        30: "Developer",
+        40: "Maintainer",
+        50: "Owner",
+      };
+
+      // Update token URL when GitLab URL changes
+      document.getElementById("gitlabUrl").addEventListener("input", (e) => {
+        document.getElementById("tokenUrl").textContent = e.target.value;
+      });
+
+      // Show/hide access level based on action
+      document.querySelectorAll('input[name="action"]').forEach((radio) => {
+        radio.addEventListener("change", (e) => {
+          const accessLevelContainer = document.getElementById(
+            "accessLevelContainer",
+          );
+          const expirationContainer = document.getElementById(
+            "expirationContainer",
+          );
+          const submitBtn = document.getElementById("submitBtn");
+
+          if (e.target.value === "add") {
+            accessLevelContainer.style.display = "block";
+            expirationContainer.style.display = "block";
+            submitBtn.textContent = "Add User";
+          } else {
+            accessLevelContainer.style.display = "none";
+            expirationContainer.style.display = "none";
+            submitBtn.textContent = "Remove User";
+          }
+        });
+      });
+
+      async function findUser(gitlabUrl, accessToken, userIdentifier) {
+        const searchUrl = `${gitlabUrl}/api/v4/users?search=${encodeURIComponent(userIdentifier)}`;
+        const response = await fetch(searchUrl, {
+          headers: { "PRIVATE-TOKEN": accessToken },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to find user. Check your access token.");
+        }
+
+        const users = await response.json();
+        if (users.length === 0) {
+          throw new Error(`User '${userIdentifier}' not found`);
+        }
+
+        // Return first match or exact email/username match
+        return (
+          users.find(
+            (u) => u.email === userIdentifier || u.username === userIdentifier,
+          ) || users[0]
+        );
+      }
+
+      async function getProjectId(gitlabUrl, accessToken, projectPath) {
+        // If it's already a number, return it
+        if (/^\d+$/.test(projectPath)) {
+          return projectPath;
+        }
+
+        // Otherwise, fetch the project to get its numeric ID
+        const url = `${gitlabUrl}/api/v4/projects/${encodeURIComponent(projectPath)}`;
+        const response = await fetch(url, {
+          headers: { "PRIVATE-TOKEN": accessToken },
+        });
+
+        if (!response.ok) {
+          throw new Error("Project not found. Check the path or URL.");
+        }
+
+        const project = await response.json();
+        return project.id;
+      }
+
+      async function addUserToRepo(
+        gitlabUrl,
+        accessToken,
+        projectId,
+        userId,
+        accessLevel,
+        expiresAt,
+      ) {
+        const url = `${gitlabUrl}/api/v4/projects/${projectId}/members`;
+
+        const body = {
+          user_id: userId,
+          access_level: parseInt(accessLevel),
+        };
+
+        // Add expires_at if provided
+        if (expiresAt) {
+          body.expires_at = expiresAt;
+        }
+
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "PRIVATE-TOKEN": accessToken,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || "Failed to add user");
+        }
+
+        return await response.json();
+      }
+
+      async function removeUserFromRepo(
+        gitlabUrl,
+        accessToken,
+        projectId,
+        userId,
+      ) {
+        const url = `${gitlabUrl}/api/v4/projects/${projectId}/members/${userId}`;
+        const response = await fetch(url, {
+          method: "DELETE",
+          headers: { "PRIVATE-TOKEN": accessToken },
+        });
+
+        if (!response.ok && response.status !== 404) {
+          throw new Error("Failed to remove user");
+        }
+
+        return { success: true };
+      }
+
+      function showError(message) {
+        const errorContainer = document.getElementById("errorContainer");
+        const errorMessage = document.getElementById("errorMessage");
+        errorMessage.textContent = message;
+        errorContainer.classList.remove("hidden");
+      }
+
+      function hideError() {
+        document.getElementById("errorContainer").classList.add("hidden");
+      }
+
+      function showResults(results) {
+        const resultsContainer = document.getElementById("resultsContainer");
+        const resultsList = document.getElementById("resultsList");
+
+        resultsList.innerHTML = results
+          .map(
+            (result) => `
+                <div class="p-3 rounded-md ${
+                  result.status === "success"
+                    ? "bg-green-50 border border-green-200"
+                    : "bg-red-50 border border-red-200"
+                }">
+                    <p class="text-sm font-medium ${
+                      result.status === "success"
+                        ? "text-green-800"
+                        : "text-red-800"
+                    }">
+                        ${result.repo}
+                    </p>
+                    <p class="text-xs ${
+                      result.status === "success"
+                        ? "text-green-600"
+                        : "text-red-600"
+                    }">
+                        ${result.message}
+                    </p>
+                </div>
+            `,
+          )
+          .join("");
+
+        resultsContainer.classList.remove("hidden");
+      }
+
+      function hideResults() {
+        document.getElementById("resultsContainer").classList.add("hidden");
+      }
+
+      document
+        .getElementById("accessForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const submitBtn = document.getElementById("submitBtn");
+          const originalText = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Processing...";
+
+          hideError();
+          hideResults();
+
+          try {
+            const gitlabUrl = document.getElementById("gitlabUrl").value.trim();
+            const accessToken = document
+              .getElementById("accessToken")
+              .value.trim();
+            const action = document.querySelector(
+              'input[name="action"]:checked',
+            ).value;
+            const userIdentifier = document
+              .getElementById("userIdentifier")
+              .value.trim();
+            const accessLevel = document.getElementById("accessLevel").value;
+            const expirationDate =
+              document.getElementById("expirationDate").value;
+            const repositories = document.getElementById("repositories").value;
+
+            // Find user
+            const user = await findUser(gitlabUrl, accessToken, userIdentifier);
+
+            // Parse repositories
+            const repoList = repositories.split("\n").filter((r) => r.trim());
+
+            if (repoList.length === 0) {
+              throw new Error("Please enter at least one repository");
+            }
+
+            const results = [];
+
+            // Process each repository
+            for (const repo of repoList) {
+              try {
+                // Handle both full URLs and path formats
+                let repoPath = repo.trim();
+
+                // If it's a full URL, extract the path
+                if (
+                  repoPath.startsWith("http://") ||
+                  repoPath.startsWith("https://")
+                ) {
+                  try {
+                    const url = new URL(repoPath);
+                    // Remove leading slash and .git suffix if present
+                    repoPath = url.pathname.substring(1).replace(/\.git$/, "");
+                  } catch (e) {
+                    throw new Error("Invalid repository URL");
+                  }
+                }
+
+                // Get the numeric project ID (more reliable than path encoding)
+                const projectId = await getProjectId(
+                  gitlabUrl,
+                  accessToken,
+                  repoPath,
+                );
+
+                if (action === "add") {
+                  await addUserToRepo(
+                    gitlabUrl,
+                    accessToken,
+                    projectId,
+                    user.id,
+                    accessLevel,
+                    expirationDate,
+                  );
+                  const expiryMsg = expirationDate
+                    ? ` (expires ${expirationDate})`
+                    : "";
+                  results.push({
+                    repo,
+                    status: "success",
+                    message: `Added ${user.username} as ${accessLevels[accessLevel]}${expiryMsg}`,
+                  });
+                } else {
+                  await removeUserFromRepo(
+                    gitlabUrl,
+                    accessToken,
+                    projectId,
+                    user.id,
+                  );
+                  results.push({
+                    repo,
+                    status: "success",
+                    message: `Removed ${user.username}`,
+                  });
+                }
+              } catch (err) {
+                results.push({
+                  repo,
+                  status: "error",
+                  message: err.message,
+                });
+              }
+            }
+
+            showResults(results);
+          } catch (err) {
+            showError(err.message);
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
+        });
+    </script>
+  </body>
+</html>
