@@ -35,12 +35,9 @@
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">
                 GitLab Access Token
-                <span class="text-xs text-gray-500 ml-2"
-                  >(needs API scope)</span
-                >
+                <span class="text-xs text-gray-500 ml-2">(needs API scope)</span>
               </label>
-
-               <!-- You can add gitlab access token in value prop to remember permanently in code -->
+              <!-- You can add gitlab access token in value prop to remember permanently in code -->
               <input
                 type="password"
                 id="accessToken"
@@ -50,8 +47,7 @@
               />
               <p class="text-xs text-gray-500 mt-1">
                 Create at:
-                <span id="tokenUrl">https://gitlab.com</span
-                >/-/user_settings/personal_access_tokens
+                <span id="tokenUrl">https://gitlab.com</span>/-/user_settings/personal_access_tokens
               </p>
             </div>
 
@@ -62,39 +58,31 @@
               </label>
               <div class="flex gap-4">
                 <label class="flex items-center">
-                  <input
-                    type="radio"
-                    name="action"
-                    value="add"
-                    checked
-                    class="mr-2"
-                  />
-                  Add User
+                  <input type="radio" name="action" value="add" checked class="mr-2" />
+                  Add User(s)
                 </label>
                 <label class="flex items-center">
-                  <input
-                    type="radio"
-                    name="action"
-                    value="remove"
-                    class="mr-2"
-                  />
-                  Remove User
+                  <input type="radio" name="action" value="remove" class="mr-2" />
+                  Remove User(s)
                 </label>
               </div>
             </div>
 
-            <!-- User Identifier -->
+            <!-- User Identifiers -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">
-                User (username or email)
+                Users (one username or email per line)
               </label>
-              <input
-                type="text"
-                id="userIdentifier"
-                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="john.doe or john@example.com"
+              <textarea
+                id="userIdentifiers"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                rows="4"
+                placeholder="john.doe&#10;jane@example.com&#10;another.user"
                 required
-              />
+              ></textarea>
+              <p class="text-xs text-gray-500 mt-1">
+                Enter one username or email address per line
+              </p>
             </div>
 
             <!-- Access Level -->
@@ -124,9 +112,7 @@
                 id="expirationDate"
                 class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
-              <p class="text-xs text-gray-500 mt-1">
-                Leave blank for permanent access
-              </p>
+              <p class="text-xs text-gray-500 mt-1">Leave blank for permanent access</p>
             </div>
 
             <!-- Repositories -->
@@ -152,7 +138,7 @@
               id="submitBtn"
               class="w-full bg-blue-600 text-white py-3 px-6 rounded-md font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
             >
-              Add User
+              Add Users
             </button>
           </form>
 
@@ -165,9 +151,14 @@
           </div>
 
           <!-- Results -->
-          <div id="resultsContainer" class="mt-6 space-y-2 hidden">
-            <h3 class="font-medium text-gray-900">Results:</h3>
-            <div id="resultsList"></div>
+          <div id="resultsContainer" class="mt-6 hidden">
+            <h3 class="font-medium text-gray-900 mb-3">Results:</h3>
+
+            <!-- Summary bar -->
+            <div id="resultsSummary" class="flex gap-4 mb-4 p-3 bg-gray-50 rounded-md text-sm"></div>
+
+            <!-- Per-user collapsible sections -->
+            <div id="resultsList" class="space-y-4"></div>
           </div>
         </div>
 
@@ -175,37 +166,19 @@
         <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
           <h2 class="font-semibold text-blue-900 mb-3">Quick Start:</h2>
           <ol class="text-sm text-blue-800 space-y-2 list-decimal list-inside">
-            <li>
-              Create a GitLab Personal Access Token with
-              <code class="bg-blue-100 px-1 rounded">api</code> scope
-            </li>
-            <li>
-              Go directly to:
-              https://gitlab.com/-/user_settings/personal_access_tokens
-            </li>
-            <li>
-              Create New Token: Token name: Something like "Access Manager" or
-              "User Management"
-            </li>
-            <li>
-              Expiration date: Choose when it should expire (or leave blank for
-              no expiration)
-            </li>
+            <li>Create a GitLab Personal Access Token with <code class="bg-blue-100 px-1 rounded">api</code> scope</li>
+            <li>Go directly to: https://gitlab.com/-/user_settings/personal_access_tokens</li>
+            <li>Create New Token: Token name: Something like "Access Manager" or "User Management"</li>
+            <li>Expiration date: Choose when it should expire (or leave blank for no expiration)</li>
             <li>Scopes: Check the api checkbox (this is crucial!)</li>
-            <li>
-              Click "Create personal access token" Copy the token immediately!
-              It starts with glpat- and looks like glpat-xxxxxxxxxxxxxxxxxxxx
-            </li>
-            <li>
-              ⚠️ Important: You can only see it once! Save it somewhere safe.
-              Paste it into the app when prompted
-            </li>
+            <li>Click "Create personal access token" — Copy the token immediately! It starts with glpat-</li>
+            <li>⚠️ Important: You can only see it once! Save it somewhere safe.</li>
             <li>Enter your GitLab URL (default: gitlab.com)</li>
             <li>Paste your access token</li>
-            <li>Choose to add or remove a user</li>
-            <li>Enter the username or email of the user</li>
+            <li>Choose to add or remove users</li>
+            <li>Enter one username or email per line in the Users field</li>
             <li>List repositories (format: group/project)</li>
-            <li>Click the button to process!</li>
+            <li>Click the button to process all users across all repositories!</li>
           </ol>
         </div>
       </div>
@@ -228,22 +201,18 @@
       // Show/hide access level based on action
       document.querySelectorAll('input[name="action"]').forEach((radio) => {
         radio.addEventListener("change", (e) => {
-          const accessLevelContainer = document.getElementById(
-            "accessLevelContainer",
-          );
-          const expirationContainer = document.getElementById(
-            "expirationContainer",
-          );
+          const accessLevelContainer = document.getElementById("accessLevelContainer");
+          const expirationContainer = document.getElementById("expirationContainer");
           const submitBtn = document.getElementById("submitBtn");
 
           if (e.target.value === "add") {
             accessLevelContainer.style.display = "block";
             expirationContainer.style.display = "block";
-            submitBtn.textContent = "Add User";
+            submitBtn.textContent = "Add Users";
           } else {
             accessLevelContainer.style.display = "none";
             expirationContainer.style.display = "none";
-            submitBtn.textContent = "Remove User";
+            submitBtn.textContent = "Remove Users";
           }
         });
       });
@@ -263,7 +232,6 @@
           throw new Error(`User '${userIdentifier}' not found`);
         }
 
-        // Return first match or exact email/username match
         return (
           users.find(
             (u) => u.email === userIdentifier || u.username === userIdentifier,
@@ -272,12 +240,10 @@
       }
 
       async function getProjectId(gitlabUrl, accessToken, projectPath) {
-        // If it's already a number, return it
         if (/^\d+$/.test(projectPath)) {
           return projectPath;
         }
 
-        // Otherwise, fetch the project to get its numeric ID
         const url = `${gitlabUrl}/api/v4/projects/${encodeURIComponent(projectPath)}`;
         const response = await fetch(url, {
           headers: { "PRIVATE-TOKEN": accessToken },
@@ -291,14 +257,7 @@
         return project.id;
       }
 
-      async function addUserToRepo(
-        gitlabUrl,
-        accessToken,
-        projectId,
-        userId,
-        accessLevel,
-        expiresAt,
-      ) {
+      async function addUserToRepo(gitlabUrl, accessToken, projectId, userId, accessLevel, expiresAt) {
         const url = `${gitlabUrl}/api/v4/projects/${projectId}/members`;
 
         const body = {
@@ -306,7 +265,6 @@
           access_level: parseInt(accessLevel),
         };
 
-        // Add expires_at if provided
         if (expiresAt) {
           body.expires_at = expiresAt;
         }
@@ -328,12 +286,7 @@
         return await response.json();
       }
 
-      async function removeUserFromRepo(
-        gitlabUrl,
-        accessToken,
-        projectId,
-        userId,
-      ) {
+      async function removeUserFromRepo(gitlabUrl, accessToken, projectId, userId) {
         const url = `${gitlabUrl}/api/v4/projects/${projectId}/members/${userId}`;
         const response = await fetch(url, {
           method: "DELETE",
@@ -358,36 +311,74 @@
         document.getElementById("errorContainer").classList.add("hidden");
       }
 
-      function showResults(results) {
+      function showResults(userResults) {
         const resultsContainer = document.getElementById("resultsContainer");
+        const resultsSummary = document.getElementById("resultsSummary");
         const resultsList = document.getElementById("resultsList");
 
-        resultsList.innerHTML = results
-          .map(
-            (result) => `
-                <div class="p-3 rounded-md ${
-                  result.status === "success"
-                    ? "bg-green-50 border border-green-200"
-                    : "bg-red-50 border border-red-200"
-                }">
-                    <p class="text-sm font-medium ${
-                      result.status === "success"
-                        ? "text-green-800"
-                        : "text-red-800"
-                    }">
-                        ${result.repo}
-                    </p>
-                    <p class="text-xs ${
-                      result.status === "success"
-                        ? "text-green-600"
-                        : "text-red-600"
-                    }">
-                        ${result.message}
-                    </p>
+        // Compute summary totals
+        let totalSuccess = 0, totalError = 0;
+        for (const { results } of userResults) {
+          for (const r of results) {
+            if (r.status === "success") totalSuccess++;
+            else totalError++;
+          }
+        }
+
+        resultsSummary.innerHTML = `
+          <span class="text-green-700 font-medium">✓ ${totalSuccess} succeeded</span>
+          ${totalError > 0 ? `<span class="text-red-700 font-medium">✗ ${totalError} failed</span>` : ""}
+          <span class="text-gray-500">(${userResults.length} user${userResults.length !== 1 ? "s" : ""} × ${userResults[0]?.results.length || 0} repo${(userResults[0]?.results.length || 0) !== 1 ? "s" : ""})</span>
+        `;
+
+        resultsList.innerHTML = userResults.map(({ userLabel, userError, results }) => {
+          if (userError) {
+            return `
+              <div class="border border-red-200 rounded-md overflow-hidden">
+                <div class="bg-red-50 px-4 py-3 flex items-center justify-between">
+                  <span class="font-medium text-red-800">👤 ${userLabel}</span>
+                  <span class="text-xs text-red-600">${userError}</span>
                 </div>
-            `,
-          )
-          .join("");
+              </div>
+            `;
+          }
+
+          const successCount = results.filter(r => r.status === "success").length;
+          const errorCount = results.filter(r => r.status === "error").length;
+          const hasErrors = errorCount > 0;
+          const sectionId = `user-section-${Math.random().toString(36).slice(2)}`;
+
+          return `
+            <div class="border ${hasErrors ? "border-yellow-200" : "border-green-200"} rounded-md overflow-hidden">
+              <button
+                type="button"
+                onclick="toggleSection('${sectionId}')"
+                class="w-full ${hasErrors ? "bg-yellow-50 hover:bg-yellow-100" : "bg-green-50 hover:bg-green-100"} px-4 py-3 flex items-center justify-between text-left transition-colors"
+              >
+                <span class="font-medium ${hasErrors ? "text-yellow-800" : "text-green-800"}">👤 ${userLabel}</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs ${hasErrors ? "text-yellow-600" : "text-green-600"}">
+                    ✓ ${successCount}${hasErrors ? ` &nbsp;✗ ${errorCount}` : ""}
+                  </span>
+                  <svg id="${sectionId}-chevron" class="w-4 h-4 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </div>
+              </button>
+              <div id="${sectionId}" class="hidden divide-y divide-gray-100">
+                ${results.map(result => `
+                  <div class="px-4 py-2 flex items-start gap-3 ${result.status === "success" ? "bg-white" : "bg-red-50"}">
+                    <span class="${result.status === "success" ? "text-green-500" : "text-red-500"} mt-0.5 flex-shrink-0">${result.status === "success" ? "✓" : "✗"}</span>
+                    <div>
+                      <p class="text-sm font-mono text-gray-700">${result.repo}</p>
+                      <p class="text-xs ${result.status === "success" ? "text-gray-500" : "text-red-600"}">${result.message}</p>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
 
         resultsContainer.classList.remove("hidden");
       }
@@ -396,98 +387,102 @@
         document.getElementById("resultsContainer").classList.add("hidden");
       }
 
-      document
-        .getElementById("accessForm")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
+      function toggleSection(sectionId) {
+        const section = document.getElementById(sectionId);
+        const chevron = document.getElementById(`${sectionId}-chevron`);
+        section.classList.toggle("hidden");
+        chevron.classList.toggle("rotate-180");
+      }
 
-          const submitBtn = document.getElementById("submitBtn");
-          const originalText = submitBtn.textContent;
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Processing...";
+      document.getElementById("accessForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
 
-          hideError();
-          hideResults();
+        const submitBtn = document.getElementById("submitBtn");
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Processing...";
 
-          try {
-            const gitlabUrl = document.getElementById("gitlabUrl").value.trim();
-            const accessToken = document
-              .getElementById("accessToken")
-              .value.trim();
-            const action = document.querySelector(
-              'input[name="action"]:checked',
-            ).value;
-            const userIdentifier = document
-              .getElementById("userIdentifier")
-              .value.trim();
-            const accessLevel = document.getElementById("accessLevel").value;
-            const expirationDate =
-              document.getElementById("expirationDate").value;
-            const repositories = document.getElementById("repositories").value;
+        hideError();
+        hideResults();
 
-            // Find user
-            const user = await findUser(gitlabUrl, accessToken, userIdentifier);
+        try {
+          const gitlabUrl = document.getElementById("gitlabUrl").value.trim();
+          const accessToken = document.getElementById("accessToken").value.trim();
+          const action = document.querySelector('input[name="action"]:checked').value;
+          const userIdentifiersRaw = document.getElementById("userIdentifiers").value;
+          const accessLevel = document.getElementById("accessLevel").value;
+          const expirationDate = document.getElementById("expirationDate").value;
+          const repositories = document.getElementById("repositories").value;
 
-            // Parse repositories
-            const repoList = repositories.split("\n").filter((r) => r.trim());
+          // Parse users
+          const userList = userIdentifiersRaw.split("\n").map(u => u.trim()).filter(Boolean);
+          if (userList.length === 0) {
+            throw new Error("Please enter at least one user");
+          }
 
-            if (repoList.length === 0) {
-              throw new Error("Please enter at least one repository");
+          // Parse repositories
+          const repoList = repositories.split("\n").filter((r) => r.trim());
+          if (repoList.length === 0) {
+            throw new Error("Please enter at least one repository");
+          }
+
+          // Pre-resolve all project IDs once (shared across all users)
+          submitBtn.textContent = `Resolving ${repoList.length} repo(s)...`;
+          const projectIds = {};
+          for (const repo of repoList) {
+            let repoPath = repo.trim();
+            if (repoPath.startsWith("http://") || repoPath.startsWith("https://")) {
+              try {
+                const url = new URL(repoPath);
+                repoPath = url.pathname.substring(1).replace(/\.git$/, "");
+              } catch (e) {
+                projectIds[repo] = { error: "Invalid repository URL" };
+                continue;
+              }
+            }
+            try {
+              const projectId = await getProjectId(gitlabUrl, accessToken, repoPath);
+              projectIds[repo] = { id: projectId };
+            } catch (err) {
+              projectIds[repo] = { error: err.message };
+            }
+          }
+
+          const userResults = [];
+
+          for (let i = 0; i < userList.length; i++) {
+            const userIdentifier = userList[i];
+            submitBtn.textContent = `Processing user ${i + 1}/${userList.length}: ${userIdentifier}`;
+
+            let user, userError;
+            try {
+              user = await findUser(gitlabUrl, accessToken, userIdentifier);
+            } catch (err) {
+              userResults.push({ userLabel: userIdentifier, userError: err.message, results: [] });
+              continue;
             }
 
             const results = [];
 
-            // Process each repository
             for (const repo of repoList) {
+              const { id: projectId, error: projectError } = projectIds[repo] || {};
+
+              if (projectError) {
+                results.push({ repo, status: "error", message: projectError });
+                continue;
+              }
+
               try {
-                // Handle both full URLs and path formats
-                let repoPath = repo.trim();
-
-                // If it's a full URL, extract the path
-                if (
-                  repoPath.startsWith("http://") ||
-                  repoPath.startsWith("https://")
-                ) {
-                  try {
-                    const url = new URL(repoPath);
-                    // Remove leading slash and .git suffix if present
-                    repoPath = url.pathname.substring(1).replace(/\.git$/, "");
-                  } catch (e) {
-                    throw new Error("Invalid repository URL");
-                  }
-                }
-
-                // Get the numeric project ID (more reliable than path encoding)
-                const projectId = await getProjectId(
-                  gitlabUrl,
-                  accessToken,
-                  repoPath,
-                );
-
                 if (action === "add") {
-                  await addUserToRepo(
-                    gitlabUrl,
-                    accessToken,
-                    projectId,
-                    user.id,
-                    accessLevel,
-                    expirationDate,
-                  );
-                  const expiryMsg = expirationDate
-                    ? ` (expires ${expirationDate})`
-                    : "";
+                  await addUserToRepo(gitlabUrl, accessToken, projectId, user.id, accessLevel, expirationDate);
+                  const expiryMsg = expirationDate ? ` (expires ${expirationDate})` : "";
                   results.push({
                     repo,
                     status: "success",
                     message: `Added ${user.username} as ${accessLevels[accessLevel]}${expiryMsg}`,
                   });
                 } else {
-                  await removeUserFromRepo(
-                    gitlabUrl,
-                    accessToken,
-                    projectId,
-                    user.id,
-                  );
+                  await removeUserFromRepo(gitlabUrl, accessToken, projectId, user.id);
                   results.push({
                     repo,
                     status: "success",
@@ -495,22 +490,21 @@
                   });
                 }
               } catch (err) {
-                results.push({
-                  repo,
-                  status: "error",
-                  message: err.message,
-                });
+                results.push({ repo, status: "error", message: err.message });
               }
             }
 
-            showResults(results);
-          } catch (err) {
-            showError(err.message);
-          } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = originalText;
+            userResults.push({ userLabel: `${user.username} (${userIdentifier})`, userError: null, results });
           }
-        });
+
+          showResults(userResults);
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        }
+      });
     </script>
   </body>
 </html>
